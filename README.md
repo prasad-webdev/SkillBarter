@@ -1,22 +1,17 @@
 # SkillBarter
 
-Peer-to-peer collaborative knowledge exchange platform. Users teach what they know, learn what they want, and pay with skill credits instead of money.
+Peer-to-peer collaborative knowledge exchange platform. Users teach what they know, learn what they want, and exchange knowledge using Skill Credits (SC) or direct 0-SC reciprocal skill swaps instead of money.
 
 ## Features
 
-**Working now**
-- Register and login with JWT authentication and password hashing
-- Role selection: Mentor, Learner or PeerSwapper
-- Skill profile: skills offered, skills wanted, proficiency, availability, bio and links
-- User directory with search and role filter
-- Session booking with credits held in escrow
-- Wallet with transaction history (new users start with 50 credits)
-- In-app notifications (list, mark one or all as read)
-
-**Planned**
-- User directory, swap proposal, booking, wallet and dashboard screens
-- Proposal (skill swap request) API
-- Session completion and escrow release
+All 7 core modules are implemented and integrated:
+- **Authentication & Recovery**: Register, Login, Show/Hide password toggle, JWT authentication, bcrypt hashing, Forgot Password & Change Password flows
+- **Skill Profiling & Availability**: Mentor, Learner, and PeerSwapper roles; skills offered/wanted, proficiency, 12-hour AM/PM availability slots, bio, and mentor-configured session fee
+- **Smart Directory & Python Flask Matching**: Search & role filtering, compatibility percentage scoring, and direct reciprocal swap detection (`flask-service/` on port `5001`)
+- **Skill Swap Proposals**: Send swap requests with recipient dropdown, Inbox/Sent tabs, Accept/Reject actions, email + bell notifications, and 0-SC direct swap booking
+- **Session Booking & Automated Escrow**: Mentor-locked credit fee, instant escrow hold (`Escrow`), 2/2 mutual completion handshake, cancellation & full escrow refund, Meet link sharing for mentors & peer swappers, and a session issue/reschedule message box
+- **Skill Credit Wallet**: Starting balance of 50 SC, live available vs. held-in-escrow breakdown, and complete credit transaction ledger
+- **Ratings & Notifications**: 3-criteria post-session mentor reviews (`Rating`) and real-time in-app notification bell + Nodemailer email alerts
 
 ## Tech Stack
 
@@ -24,34 +19,51 @@ Peer-to-peer collaborative knowledge exchange platform. Users teach what they kn
 |---|---|
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS, React Router, Axios |
 | Backend | Node.js, Express, TypeScript, Mongoose |
+| Matching Engine | Python 3, Flask, Flask-CORS |
 | Database | MongoDB Atlas (Cloud NoSQL) |
-| Auth | JWT + bcryptjs |
+| Auth & Email | JWT, bcryptjs, Nodemailer |
+| Testing & CI | Node Test Runner, Python `unittest`, GitHub Actions |
 
 ## Project Structure
 
 ```
 SkillBarter/
+├── .github/workflows/
+│   └── ci.yml                      # CI pipeline (backend, frontend, flask-service)
 ├── backend/
-│   └── src/
-│       ├── config/db.ts          # MongoDB Atlas (Mongoose) connection
-│       ├── middleware/auth.ts    # JWT middleware
-│       ├── models/               # Mongoose schemas (User, Wallet, Transaction, Session, Escrow, Proposal, Notification)
-│       ├── routes/               # auth, skills, users, sessions, wallet, proposals, notifications
-│       └── index.ts              # server entry
-├── frontend/
-│   └── src/
-│       ├── api/axios.ts          # Axios instance with token
-│       ├── pages/                # Register, Login, SkillProfile, Dashboard, UserDirectory, BookSession, SwapProposal, Wallet
-│       ├── App.tsx               # routes + protected routes
-│       └── main.tsx
-└── docs/                         # structure notes and UI mockups
+│   ├── src/
+│   │   ├── config/db.ts            # MongoDB Atlas (Mongoose) connection
+│   │   ├── middleware/auth.ts      # JWT auth middleware
+│   │   ├── models/                 # User, Wallet, Transaction, Session, Escrow, Proposal, Rating, Notification
+│   │   ├── routes/                 # auth, skills, users, proposals, sessions, wallet, notifications
+│   │   ├── utils/mailer.ts         # Nodemailer email alert helper
+│   │   └── index.ts                # Express server entry (port 5000)
+│   └── tests/
+│       └── core.test.js            # Automated backend unit tests
+├── flask-service/
+│   ├── app.py                      # Flask skill compatibility & swap matching API (port 5001)
+│   ├── requirements.txt            # Flask & flask-cors dependencies
+│   └── test_app.py                 # Automated Flask matching unit tests
+└── frontend/
+    ├── public/images/              # Brand logo, wordmark, and auth backdrop
+    ├── src/
+    │   ├── api/axios.ts            # Axios client with JWT interceptor
+    │   ├── components/             # Navbar (bell notifications), PasswordInput, ProtectedRoute
+    │   ├── pages/                  # Landing, Register, Login, ForgotPassword, SkillProfile, Profile,
+    │   │                           # UserDirectory, SwapProposal, BookSession, Wallet, Dashboard
+    │   ├── utils/time.ts           # 12-hour AM/PM time helpers
+    │   ├── App.tsx                 # Routes & protected layout
+    │   └── main.tsx
+    └── tests/
+        └── validation.test.mjs     # Automated frontend validation tests
 ```
 
 ## Getting Started
 
 ### Prerequisites
 - Node.js 18+
-- A free MongoDB Atlas account & cluster (https://cloud.mongodb.com)
+- Python 3.10+
+- A free MongoDB Atlas account & cluster (`https://cloud.mongodb.com`)
 
 ### 1. Clone
 
@@ -60,23 +72,22 @@ git clone https://github.com/prasad-webdev/SkillBarter.git
 cd SkillBarter
 ```
 
-### 2. Backend
+### 2. Backend (Port `5000`)
 
 ```bash
 cd backend
 npm install
 ```
 
-Create the env file from the template:
+Create `.env` from the template:
 
-```bash
-# PowerShell
+```powershell
 Copy-Item .env.example .env
 ```
 
 Fill in `.env`:
 
-```
+```env
 MONGODB_URI="mongodb+srv://<username>:<password>@<cluster>.mongodb.net/skillbarter?retryWrites=true&w=majority"
 JWT_SECRET="a long random secret"
 PORT=5000
@@ -89,9 +100,19 @@ Start the backend server:
 npm run dev
 ```
 
-Check that it works: http://localhost:5000/api/health
+Verify health: `http://localhost:5000/api/health`
 
-### 3. Frontend
+### 3. Python Flask Matching Microservice (Port `5001`)
+
+```bash
+cd flask-service
+pip install -r requirements.txt
+python app.py
+```
+
+Verify health: `http://localhost:5001/health`
+
+### 4. Frontend (Port `3000`)
 
 ```bash
 cd frontend
@@ -99,43 +120,58 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Requests to `/api` are proxied to the backend on port 5000.
+Open `http://localhost:3000`. Requests to `/api` are proxied to the Express backend on port `5000`.
+
+## Running Automated Tests
+
+```bash
+# Backend TypeScript build + unit tests
+cd backend && npm test
+
+# Frontend TypeScript build + validation tests
+cd frontend && npm run build && npm test
+
+# Python Flask compatibility engine tests
+cd flask-service && python -m unittest discover -s . -p "test_*.py" -v
+```
 
 ## API Overview
 
-| Method | Endpoint | Description | Auth |
-|---|---|---|---|
-| POST | `/api/auth/register` | Create account | No |
-| POST | `/api/auth/login` | Login, returns JWT | No |
-| POST | `/api/skills/profile` | Save skill profile | Yes |
-| GET | `/api/users` | Directory (`?search=` and `?role=`) | Yes |
-| POST | `/api/sessions` | Book a session (credits held in escrow) | Yes |
-| GET | `/api/wallet` | Balance and recent transactions | Yes |
-| GET | `/api/notifications` | List notifications | Yes |
-| PATCH | `/api/notifications/:id/read` | Mark one as read | Yes |
-| PATCH | `/api/notifications/read-all` | Mark all as read | Yes |
-| GET | `/api/health` | Health check | No |
+| Service | Method | Endpoint | Description | Auth |
+|---|---|---|---|---|
+| Backend | POST | `/api/auth/register` | Create account (starts with 50 SC) | No |
+| Backend | POST | `/api/auth/login` | Login and receive JWT | No |
+| Backend | POST | `/api/skills/profile` | Save skill profile, AM/PM slots & fee | Yes |
+| Backend | GET | `/api/users` | Directory (`?search=` and `?role=`) | Yes |
+| Backend | GET / POST | `/api/proposals` | List received/sent or send swap proposal | Yes |
+| Backend | PATCH | `/api/proposals/:id` | Accept or reject a swap proposal | Yes |
+| Backend | GET / POST | `/api/sessions` | List sessions or book session (escrow hold) | Yes |
+| Backend | PATCH | `/api/sessions/:id/complete` | Mutual 2/2 completion & escrow payout | Yes |
+| Backend | GET | `/api/wallet` | Credit balance, escrow hold & ledger | Yes |
+| Backend | GET | `/api/notifications` | List notifications | Yes |
+| Flask | GET | `/health` | Matching microservice health check | No |
+| Flask | POST | `/match` | Score compatibility & detect direct swaps | No |
 
-Protected routes need the header `Authorization: Bearer <token>`.
+Protected backend routes require `Authorization: Bearer <token>`.
 
 ## Database Models
 
-User (with embedded `skillsOffered`, `skillsWanted`, `availability`), Wallet, Transaction, Session, Escrow, Proposal, Notification.
+`User` (with embedded `skillsOffered`, `skillsWanted`, `availability`), `Wallet`, `Transaction`, `Proposal`, `Session`, `Escrow`, `Rating`, and `Notification`.
 
 ## Scripts
 
-**Backend:** `npm run dev`, `npm run build`, `npm start`
-
-**Frontend:** `npm run dev`, `npm run build`, `npm run preview`
+- **Backend (`backend/`):** `npm run dev`, `npm run build`, `npm start`, `npm test`
+- **Frontend (`frontend/`):** `npm run dev`, `npm run build`, `npm run preview`, `npm test`
+- **Flask (`flask-service/`):** `python app.py`, `python -m unittest discover -s . -p "test_*.py" -v`
 
 ## Git Workflow
 
-- `main` is always stable
-- Each feature gets its own branch: `feature/<name>`, fixes use `fix/<name>`
-- Merge through Pull Requests
-- Never commit `.env`
+- `main` is always production-stable; `dev` is the integration branch
+- Contributors work on feature/member branches (`Prasad`, `Pranav`) and merge via Pull Requests
+- Never commit `.env` or `__pycache__/`
 
-## Author
+## Authors
 
-
-Prasad Bairagi, [GitHub](https://github.com/prasad-webdev)
+- **Prasad Devidas Bairagi** (2601008) — [GitHub](https://github.com/prasad-webdev)
+- **Pranav Shivdas Hasnale** (2601074) — [GitHub](https://github.com/hasnalepranav)
+- MES IMCC, Pune (FY MCA)
