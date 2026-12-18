@@ -139,3 +139,4 @@ User (with embedded `skillsOffered`, `skillsWanted`, `availability`), Wallet, Tr
 
 
 Prasad Bairagi, [GitHub](https://github.com/prasad-webdev)
+Pranav Hasnale, [GitHub](https://github.com/hasnalepranav)
