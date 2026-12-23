@@ -118,7 +118,7 @@ router.post('/forgot-password', async (req, res) => {
       html: `<p>Hi <strong>${escapeHtml(user.name)}</strong>,</p><p>Your SkillBarter password reset verification code is:</p><h2 style="color:#1e2670;letter-spacing:4px;">${otp}</h2><p>This code expires in 10 minutes.</p>`,
     })
 
-    if (!emailSent && process.env.NODE_ENV === 'production') {
+    if (!emailSent) {
       user.resetOtp = null
       user.resetOtpExpires = null
       await user.save()
@@ -129,8 +129,7 @@ router.post('/forgot-password', async (req, res) => {
 
     res.json({
       message: 'Verification code sent to your email (valid for 10 minutes).',
-      emailSent,
-      ...(process.env.NODE_ENV !== 'production' ? { demoOtp: otp } : {}),
+      emailSent: true,
     })
   } catch (err) {
     console.error('Forgot password error:', err)

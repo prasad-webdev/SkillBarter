@@ -8,7 +8,6 @@ export default function ForgotPassword() {
   const [step, setStep] = useState<'email' | 'reset'>('email')
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
-  const [demoOtp, setDemoOtp] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -27,8 +26,7 @@ export default function ForgotPassword() {
 
     setLoading(true)
     try {
-      const res = await api.post('/auth/forgot-password', { email })
-      if (res.data.demoOtp) setDemoOtp(res.data.demoOtp)
+      await api.post('/auth/forgot-password', { email })
       setStep('reset')
     } catch (err: any) {
       setServerError(
@@ -130,11 +128,9 @@ export default function ForgotPassword() {
           </form>
         ) : (
           <form onSubmit={handleResetPassword} className="space-y-4">
-            {demoOtp && (
-              <div className="bg-blue-50 border border-blue-200 text-blue-800 rounded-lg p-3 text-xs text-center">
-                Verification Code (Dev Mode): <span className="font-bold tracking-widest text-sm">{demoOtp}</span>
-              </div>
-            )}
+            <div className="bg-blue-50 border border-blue-200 text-blue-800 rounded-lg p-3 text-xs text-center">
+              A 6-digit verification code has been sent to your email. Please check your inbox (and spam folder).
+            </div>
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1">6-Digit Verification Code</label>
