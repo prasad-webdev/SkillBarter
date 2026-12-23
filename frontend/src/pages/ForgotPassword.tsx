@@ -9,7 +9,6 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
   const [demoOtp, setDemoOtp] = useState('')
-  const [emailSent, setEmailSent] = useState(true)
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -29,7 +28,6 @@ export default function ForgotPassword() {
     setLoading(true)
     try {
       const res = await api.post('/auth/forgot-password', { email })
-      setEmailSent(res.data.emailSent !== false)
       if (res.data.demoOtp) setDemoOtp(res.data.demoOtp)
       setStep('reset')
     } catch (err: any) {
@@ -134,8 +132,7 @@ export default function ForgotPassword() {
           <form onSubmit={handleResetPassword} className="space-y-4">
             {demoOtp && (
               <div className="bg-blue-50 border border-blue-200 text-blue-800 rounded-lg p-3 text-xs text-center">
-                {emailSent ? 'Verification Code (Dev Mode):' : 'Verification Code (use this code to reset):'}{' '}
-                <span className="font-bold tracking-widest text-sm">{demoOtp}</span>
+                Verification Code (Dev Mode): <span className="font-bold tracking-widest text-sm">{demoOtp}</span>
               </div>
             )}
 

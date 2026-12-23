@@ -118,12 +118,19 @@ router.post('/forgot-password', async (req, res) => {
       html: `<p>Hi <strong>${escapeHtml(user.name)}</strong>,</p><p>Your SkillBarter password reset verification code is:</p><h2 style="color:#1e2670;letter-spacing:4px;">${otp}</h2><p>This code expires in 10 minutes.</p>`,
     })
 
+    if (!emailSent && process.env.NODE_ENV === 'production') {
+      user.resetOtp = null
+      user.resetOtpExpires = null
+      await user.save()
+      return res.status(503).json({
+        error: 'Unable to send verification email right now. Please try again shortly.',
+      })
+    }
+
     res.json({
-      message: emailSent
-        ? 'Verification code sent to your email (valid for 10 minutes).'
-        : 'Verification code generated (valid for 10 minutes).',
+      message: 'Verification code sent to your email (valid for 10 minutes).',
       emailSent,
-      ...(process.env.NODE_ENV !== 'production' || !emailSent ? { demoOtp: otp } : {}),
+      ...(process.env.NODE_ENV !== 'production' ? { demoOtp: otp } : {}),
     })
   } catch (err) {
     console.error('Forgot password error:', err)
