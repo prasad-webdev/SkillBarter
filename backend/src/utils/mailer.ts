@@ -29,15 +29,30 @@ export async function sendEmail({ to, subject, html, text }: EmailPayload): Prom
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: { user, pass },
+      connectionTimeout: 4000,
+      greetingTimeout: 4000,
+      socketTimeout: 5000,
     })
 
-    await transporter.sendMail({
-      from: `"SkillBarter" <${user}>`,
-      to,
-      subject,
-      text,
-      html,
+    let timer: NodeJS.Timeout | undefined
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('SMTP timeout after 6000ms')), 6000)
     })
+
+    try {
+      await Promise.race([
+        transporter.sendMail({
+          from: `"SkillBarter" <${user}>`,
+          to,
+          subject,
+          text,
+          html,
+        }),
+        timeoutPromise,
+      ])
+    } finally {
+      if (timer) clearTimeout(timer)
+    }
 
     console.log(`📧 Email sent to ${to}: ${subject}`)
     return true

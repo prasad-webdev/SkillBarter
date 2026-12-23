@@ -48,7 +48,7 @@ router.post('/', authenticate, async (req: AuthRequest, res) => {
     })
 
     // Send email notification (non-blocking if SMTP fails/not configured)
-    await sendEmail({
+    void sendEmail({
       to: receiver.email,
       subject: `New Skill Swap Proposal from ${senderName} — SkillBarter`,
       text: `Hi ${receiver.name},\n\n${senderName} sent you a skill swap proposal on SkillBarter!\n\nThey Offer: ${skillOffered}\nThey Want to Learn: ${skillRequested}${message ? `\nMessage: "${message}"` : ''}\n\nOpen SkillBarter (http://localhost:3000/proposals) to Accept or Reject.\n`,
@@ -151,7 +151,7 @@ router.patch('/:id', authenticate, async (req: AuthRequest, res) => {
     })
 
     if (sender?.email) {
-      await sendEmail({
+      void sendEmail({
         to: sender.email,
         subject:
           action === 'accept'
