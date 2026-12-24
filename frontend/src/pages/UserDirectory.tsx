@@ -14,7 +14,7 @@ interface User {
   isDirectSwap?: boolean
   averageRating?: number
   reviewCount?: number
-  skillsOffered: { skillName: string; proficiency: string }[]
+  skillsOffered: { skillName: string; proficiency: string; creditsPerSession?: number }[]
   skillsWanted: { skillName: string }[]
 }
 
@@ -138,7 +138,12 @@ export default function UserDirectory() {
                       </div>
                     </div>
                     <span className="bg-indigo-50 text-[#1e2670] border border-indigo-200 px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap">
-                      🪙 {user.creditsPerSession ?? 10} SC
+                      🪙 {(() => {
+                        const fees = (user.skillsOffered || []).map(s => s.creditsPerSession ?? user.creditsPerSession ?? 10)
+                        if (fees.length === 0) return `${user.creditsPerSession ?? 10} SC`
+                        const minF = Math.min(...fees), maxF = Math.max(...fees)
+                        return minF === maxF ? `${minF} SC` : `${minF}–${maxF} SC`
+                      })()}
                     </span>
                   </div>
 
@@ -153,7 +158,7 @@ export default function UserDirectory() {
                       <div className="flex flex-wrap gap-1.5">
                         {user.skillsOffered.slice(0, 3).map(s => (
                           <span key={s.skillName} className="bg-blue-50 text-blue-700 text-xs px-2.5 py-0.5 rounded-full border border-blue-200 font-medium">
-                            {s.skillName}
+                            {s.skillName} · {s.creditsPerSession ?? user.creditsPerSession ?? 10} SC
                           </span>
                         ))}
                         {user.skillsOffered.length > 3 && (

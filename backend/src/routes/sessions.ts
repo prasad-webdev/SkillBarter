@@ -30,7 +30,7 @@ router.post('/', authenticate, async (req: AuthRequest, res) => {
     }
 
     const [mentor, learner] = await Promise.all([
-      User.findById(mentorId).select('name email creditsPerSession'),
+      User.findById(mentorId).select('name email creditsPerSession skillsOffered'),
       User.findById(learnerId).select('name email'),
     ])
     if (!mentor) {
@@ -53,7 +53,10 @@ router.post('/', authenticate, async (req: AuthRequest, res) => {
       isSwap = true
     }
 
-    const credits = isSwap ? 0 : mentor.creditsPerSession ?? 10
+    const matchedSkill = (mentor.skillsOffered || []).find(
+      (s) => s.skillName.trim().toLowerCase() === String(skill).trim().toLowerCase()
+    )
+    const credits = isSwap ? 0 : (matchedSkill?.creditsPerSession ?? mentor.creditsPerSession ?? 10)
     let updatedWallet: any = null
 
     if (!isSwap) {
@@ -482,6 +485,9 @@ router.post('/:id/rate', authenticate, async (req: AuthRequest, res) => {
     const isLearner = session.learnerId.toString() === raterId
     if (!isMentor && !isLearner) {
       return res.status(403).json({ error: 'Only session participants can submit a rating' })
+    }
+    if (!session.isSwap && !isLearner) {
+      return res.status(403).json({ error: 'Only the learner can rate a mentor session' })
     }
 
     const rateeId = isMentor ? session.learnerId : session.mentorId

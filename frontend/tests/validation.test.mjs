@@ -36,3 +36,44 @@ test('validates SkillBarter password policy correctly', () => {
   assert.equal(isStrongPassword('lowercase1'), false)
   assert.equal(isStrongPassword('NoDigitsHere'), false)
 })
+
+function mergeUniqueSkills(lists) {
+  const seen = new Set()
+  const merged = []
+  for (const list of lists) {
+    for (const raw of list) {
+      const name = String(raw || '').trim()
+      if (!name) continue
+      const key = name.toLowerCase()
+      if (!seen.has(key)) {
+        seen.add(key)
+        merged.push(name)
+      }
+    }
+  }
+  return merged
+}
+
+function resolveSkillFee(skillsOffered, selectedSkill, fallbackFee = 10, isSwap = false) {
+  if (isSwap) return 0
+  const match = (skillsOffered || []).find(
+    (s) => s.skillName.trim().toLowerCase() === String(selectedSkill || '').trim().toLowerCase()
+  )
+  return match?.creditsPerSession ?? fallbackFee
+}
+
+test('merges custom skills case-insensitively without duplicates', () => {
+  const merged = mergeUniqueSkills([['Python', 'SQL'], ['python', '  Docker  ', '']])
+  assert.deepEqual(merged, ['Python', 'SQL', 'Docker'])
+})
+
+test('resolves per-skill mentor fee and 0-SC swap overrides cleanly', () => {
+  const offers = [
+    { skillName: 'Python', creditsPerSession: 5 },
+    { skillName: 'SQL', creditsPerSession: 15 },
+  ]
+  assert.equal(resolveSkillFee(offers, 'python', 10, false), 5)
+  assert.equal(resolveSkillFee(offers, 'SQL', 10, false), 15)
+  assert.equal(resolveSkillFee(offers, 'React', 12, false), 12)
+  assert.equal(resolveSkillFee(offers, 'SQL', 10, true), 0)
+})

@@ -4,6 +4,39 @@ import User from '../models/User'
 
 const router = express.Router()
 
+const DEFAULT_SKILLS = [
+  'Python', 'JavaScript', 'React', 'Node.js', 'TypeScript', 'Java', 'C++', 'SQL',
+  'Machine Learning', 'Data Analysis', 'UI/UX Design', 'Figma', 'Photoshop',
+  'Excel', 'Video Editing', 'Communication', 'Public Speaking', 'Digital Marketing',
+]
+
+// GET /api/skills/catalog — default + community-added skills for dropdowns
+router.get('/catalog', authenticate, async (_req: AuthRequest, res) => {
+  try {
+    const [offeredNames, wantedNames] = await Promise.all([
+      User.distinct('skillsOffered.skillName'),
+      User.distinct('skillsWanted.skillName'),
+    ])
+
+    const seen = new Set<string>()
+    const skills: string[] = []
+    for (const raw of [...DEFAULT_SKILLS, ...offeredNames, ...wantedNames]) {
+      const name = String(raw || '').trim()
+      if (!name) continue
+      const key = name.toLowerCase()
+      if (!seen.has(key)) {
+        seen.add(key)
+        skills.push(name)
+      }
+    }
+
+    res.json({ skills })
+  } catch (err) {
+    console.error('Skill catalog error:', err)
+    res.json({ skills: DEFAULT_SKILLS })
+  }
+})
+
 // POST /api/skills/profile — save skills + availability + mentor session rate
 router.post('/profile', authenticate, async (req: AuthRequest, res) => {
   try {
@@ -11,18 +44,31 @@ router.post('/profile', authenticate, async (req: AuthRequest, res) => {
     const update: Record<string, any> = {}
 
     if (bio !== undefined) update.bio = bio
+    let defaultRate = 10
     if (creditsPerSession !== undefined) {
       const rate = Number(creditsPerSession)
       if (!Number.isFinite(rate) || rate < 5 || rate > 50) {
         return res.status(400).json({ error: 'Credits per session must be between 5 and 50' })
       }
-      update.creditsPerSession = Math.round(rate)
+      defaultRate = Math.round(rate)
+      update.creditsPerSession = defaultRate
     }
     if (Array.isArray(skillsOffered)) {
-      update.skillsOffered = skillsOffered.map((s: any) => ({
-        skillName: s.skillName,
-        proficiency: s.proficiency || 'Intermediate',
-      }))
+      const parsedOffered = []
+      for (const s of skillsOffered) {
+        const rawRate = s.creditsPerSession !== undefined ? Number(s.creditsPerSession) : defaultRate
+        if (!Number.isFinite(rawRate) || rawRate < 5 || rawRate > 50) {
+          return res.status(400).json({
+            error: `Session fee for "${s.skillName}" must be between 5 and 50 SkillCoins`,
+          })
+        }
+        parsedOffered.push({
+          skillName: s.skillName,
+          proficiency: s.proficiency || 'Intermediate',
+          creditsPerSession: Math.round(rawRate),
+        })
+      }
+      update.skillsOffered = parsedOffered
     }
     if (Array.isArray(skillsWanted)) {
       update.skillsWanted = skillsWanted.map((s: any) => ({
