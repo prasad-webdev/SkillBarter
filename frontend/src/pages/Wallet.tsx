@@ -30,10 +30,7 @@ export default function Wallet() {
   }, [])
 
   return (
-    <div
-      className="min-h-screen bg-cover bg-center bg-no-repeat bg-fixed"
-      style={{ backgroundImage: "url('/images/auth-bg.jpg')" }}
-    >
+    <div className="workspace-bg">
       <Navbar />
 
       <div className="max-w-2xl mx-auto px-4 py-8">

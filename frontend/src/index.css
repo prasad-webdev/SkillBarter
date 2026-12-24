@@ -22,7 +22,30 @@
     @apply w-full bg-white border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1e2670] focus:border-transparent;
   }
   .card {
-    @apply bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg border border-white/70 p-6;
+    @apply bg-white/95 backdrop-blur-md rounded-2xl shadow-[0_8px_30px_rgba(30,38,112,0.08)] border border-indigo-100/80 p-6;
+  }
+  .workspace-bg {
+    @apply relative min-h-screen overflow-x-hidden;
+  }
+  .workspace-bg::before {
+    content: '';
+    position: fixed;
+    inset: -24px;
+    z-index: -2;
+    background-image: url('/images/auth-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(12px) saturate(1.06);
+    transform: scale(1.03);
+  }
+  .workspace-bg::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: rgba(244, 247, 255, 0.56);
+    backdrop-filter: blur(2px);
   }
   .error-text {
     @apply text-red-500 text-xs mt-1;

@@ -81,10 +81,7 @@ export default function BookSession() {
   }
 
   return (
-    <div
-      className="min-h-screen bg-cover bg-center bg-no-repeat bg-fixed"
-      style={{ backgroundImage: "url('/images/auth-bg.jpg')" }}
-    >
+    <div className="workspace-bg">
       <Navbar />
 
       <div className="max-w-xl mx-auto px-4 py-8">
