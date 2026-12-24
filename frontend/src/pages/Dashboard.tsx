@@ -298,6 +298,7 @@ export default function Dashboard() {
                 const isLearner = s.learnerId === currentUserId || s.learner?.id === currentUserId
                 const iConfirmed = isMentor ? Boolean(s.mentorConfirmed) : Boolean(s.learnerConfirmed)
                 const confirmCount = (s.mentorConfirmed ? 1 : 0) + (s.learnerConfirmed ? 1 : 0)
+                const canRate = Boolean(s.isSwap || isLearner)
                 const msg = sessionMsg[s.id]
 
                 return (
@@ -413,8 +414,8 @@ export default function Dashboard() {
                       </div>
                     )}
 
-                    {/* Post-Session Rating for Completed Sessions */}
-                    {s.status === 'COMPLETED' && !s.ratedByMe && (
+                    {/* Post-Session Rating for Completed Sessions (Learner only on mentor sessions; both on Peer Swaps) */}
+                    {s.status === 'COMPLETED' && canRate && !s.ratedByMe && (
                       <div className="pt-1">
                         {ratingOpenId === s.id ? (
                           <div className="bg-white border border-indigo-200 rounded-xl p-4 space-y-3">
@@ -468,13 +469,13 @@ export default function Dashboard() {
                             onClick={() => setRatingOpenId(s.id)}
                             className="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold px-4 py-1.5 rounded-full transition-colors"
                           >
-                            ⭐ Rate Session
+                            {s.isSwap ? '⭐ Rate Swap Partner' : '⭐ Rate Mentor'}
                           </button>
                         )}
                       </div>
                     )}
 
-                    {s.status === 'COMPLETED' && s.ratedByMe && (
+                    {s.status === 'COMPLETED' && canRate && s.ratedByMe && (
                       <p className="text-xs text-emerald-700 font-medium">⭐ Thank you! You rated this session.</p>
                     )}
 
