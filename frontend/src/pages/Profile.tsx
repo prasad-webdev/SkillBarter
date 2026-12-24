@@ -25,7 +25,7 @@ interface UserProfileData {
   creditsPerSession?: number
   averageRating?: number
   reviewCount?: number
-  skillsOffered: { skillName: string; proficiency: string }[]
+  skillsOffered: { skillName: string; proficiency: string; creditsPerSession?: number }[]
   skillsWanted: { skillName: string }[]
   availability: { day: string; timeFrom: string; timeTo: string }[]
 }
@@ -197,7 +197,12 @@ export default function Profile() {
                       'bg-purple-100 text-purple-700'
                     }`}>{profile.role}</span>
                     <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-indigo-50 text-[#1e2670] border border-indigo-200">
-                      🪙 {profile.creditsPerSession ?? 10} SC / session
+                      🪙 {(() => {
+                        const fees = (profile.skillsOffered || []).map(s => s.creditsPerSession ?? profile.creditsPerSession ?? 10)
+                        if (fees.length === 0) return `${profile.creditsPerSession ?? 10} SC / session`
+                        const minF = Math.min(...fees), maxF = Math.max(...fees)
+                        return minF === maxF ? `${minF} SC / session` : `${minF}–${maxF} SC / session`
+                      })()}
                     </span>
                     <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                       ⭐ {profile.reviewCount ? `${profile.averageRating}/5 (${profile.reviewCount})` : 'New Member'}
@@ -242,7 +247,7 @@ export default function Profile() {
                   <div className="flex flex-wrap gap-2">
                     {profile.skillsOffered.map((s) => (
                       <span key={s.skillName} className="bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded-full text-xs font-semibold">
-                        {s.skillName} <span className="text-blue-400">({s.proficiency})</span>
+                        {s.skillName} <span className="text-blue-400">({s.proficiency} · {s.creditsPerSession ?? profile.creditsPerSession ?? 10} SC)</span>
                       </span>
                     ))}
                   </div>

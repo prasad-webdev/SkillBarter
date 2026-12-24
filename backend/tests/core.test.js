@@ -118,3 +118,23 @@ test('Proposal and Rating models validate required fields and score bounds', () 
   })
   assert.equal(rating.validateSync(), undefined)
 })
+
+test('User model validates per-skill proficiency and creditsPerSession bounds', () => {
+  const user = new User({
+    name: 'Pranav Hasnale',
+    email: 'pranav@example.com',
+    password: 'HashedPassword123',
+    role: 'BOTH',
+    skillsOffered: [
+      { skillName: 'Python', proficiency: 'Expert', creditsPerSession: 5 },
+      { skillName: 'SQL', proficiency: 'Intermediate', creditsPerSession: 15 },
+    ],
+  })
+  assert.equal(user.validateSync(), undefined)
+  assert.equal(user.skillsOffered[0].creditsPerSession, 5)
+  assert.equal(user.skillsOffered[1].creditsPerSession, 15)
+
+  user.skillsOffered.push({ skillName: 'React', proficiency: 'Advanced', creditsPerSession: 80 })
+  const invalidErr = user.validateSync()
+  assert.ok(invalidErr)
+})
