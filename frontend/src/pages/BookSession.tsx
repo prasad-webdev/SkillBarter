@@ -6,7 +6,7 @@ import Navbar from '../components/Navbar'
 interface MentorInfo {
   name: string
   creditsPerSession?: number
-  skillsOffered: { skillName: string }[]
+  skillsOffered: { skillName: string; proficiency?: string; creditsPerSession?: number }[]
 }
 
 export default function BookSession() {
@@ -39,7 +39,12 @@ export default function BookSession() {
     if (userId) load()
   }, [userId])
 
-  const mentorCredits = isSwap ? 0 : (mentor?.creditsPerSession ?? 10)
+  const selectedOffer = mentor?.skillsOffered?.find(
+    (s) => s.skillName.trim().toLowerCase() === form.skill.trim().toLowerCase()
+  )
+  const mentorCredits = isSwap
+    ? 0
+    : (selectedOffer?.creditsPerSession ?? mentor?.creditsPerSession ?? 10)
 
   const validate = () => {
     const e: Record<string, string> = {}
@@ -147,7 +152,9 @@ export default function BookSession() {
                 >
                   <option value="">-- Select a skill to learn --</option>
                   {mentor.skillsOffered.map(s => (
-                    <option key={s.skillName} value={s.skillName}>{s.skillName}</option>
+                    <option key={s.skillName} value={s.skillName}>
+                      {s.skillName} ({s.proficiency || 'Intermediate'} · {s.creditsPerSession ?? mentor.creditsPerSession ?? 10} SC)
+                    </option>
                   ))}
                 </select>
               ) : (

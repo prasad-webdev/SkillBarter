@@ -30,7 +30,7 @@ router.post('/', authenticate, async (req: AuthRequest, res) => {
     }
 
     const [mentor, learner] = await Promise.all([
-      User.findById(mentorId).select('name email creditsPerSession'),
+      User.findById(mentorId).select('name email creditsPerSession skillsOffered'),
       User.findById(learnerId).select('name email'),
     ])
     if (!mentor) {
@@ -53,7 +53,10 @@ router.post('/', authenticate, async (req: AuthRequest, res) => {
       isSwap = true
     }
 
-    const credits = isSwap ? 0 : mentor.creditsPerSession ?? 10
+    const matchedSkill = (mentor.skillsOffered || []).find(
+      (s) => s.skillName.trim().toLowerCase() === String(skill).trim().toLowerCase()
+    )
+    const credits = isSwap ? 0 : (matchedSkill?.creditsPerSession ?? mentor.creditsPerSession ?? 10)
     let updatedWallet: any = null
 
     if (!isSwap) {
@@ -109,7 +112,7 @@ router.post('/', authenticate, async (req: AuthRequest, res) => {
       })
 
       if (mentor.email) {
-        await sendEmail({
+        void sendEmail({
           to: mentor.email,
           subject: `New ${isSwap ? 'Skill Swap ' : ''}Session Booked: ${skill} — SkillBarter`,
           text: `Hi ${mentor.name},\n\n${learnerName} scheduled a session with you for "${skill}" on ${new Date(scheduledAt).toLocaleString()}.\nOpen SkillBarter Dashboard to share your Meet link.\n`,
@@ -243,7 +246,7 @@ router.patch('/:id/meeting-link', authenticate, async (req: AuthRequest, res) =>
     })
 
     if (recipientUser?.email) {
-      await sendEmail({
+      void sendEmail({
         to: recipientUser.email,
         subject: `🎥 Meeting Link Shared for "${session.skill}" — SkillBarter`,
         text: `Hi ${recipientUser.name},\n\n${senderName} shared the online meeting link for "${session.skill}":\n${cleanLink}\n\nYou can also click "Join Meet" anytime on your SkillBarter Dashboard.\n`,
@@ -345,7 +348,7 @@ router.patch('/:id/complete', authenticate, async (req: AuthRequest, res) => {
         type: 'PAYMENT',
       })
       if (mentorUser?.email) {
-        await sendEmail({
+        void sendEmail({
           to: mentorUser.email,
           subject: `🎉 +${finalized.creditsUsed} SkillCoins Released — SkillBarter`,
           text: `Hi ${mentorUser.name},\n\nBoth parties confirmed completion of "${finalized.skill}". ${finalized.creditsUsed} SkillCoins have been released from escrow into your wallet!\n`,
@@ -439,7 +442,7 @@ router.patch('/:id/cancel', authenticate, async (req: AuthRequest, res) => {
     })
 
     if (otherUser?.email) {
-      await sendEmail({
+      void sendEmail({
         to: otherUser.email,
         subject: `Session Cancelled: ${cancelled.skill} — SkillBarter`,
         text: `Hi ${otherUser.name},\n\n${actorUser?.name || 'Your partner'} cancelled the session "${cancelled.skill}".${!cancelled.isSwap && cancelled.creditsUsed > 0 ? ` ${cancelled.creditsUsed} SkillCoins were refunded from escrow.` : ''}\n`,
@@ -482,6 +485,9 @@ router.post('/:id/rate', authenticate, async (req: AuthRequest, res) => {
     const isLearner = session.learnerId.toString() === raterId
     if (!isMentor && !isLearner) {
       return res.status(403).json({ error: 'Only session participants can submit a rating' })
+    }
+    if (!session.isSwap && !isLearner) {
+      return res.status(403).json({ error: 'Only the learner can rate a mentor session' })
     }
 
     const rateeId = isMentor ? session.learnerId : session.mentorId
@@ -566,7 +572,7 @@ router.post('/:id/messages', authenticate, async (req: AuthRequest, res) => {
     })
 
     if (otherUser?.email) {
-      await sendEmail({
+      void sendEmail({
         to: otherUser.email,
         subject: `[${cleanCategory}] Session Message for "${session.skill}" — SkillBarter`,
         text: `Hi ${otherUser.name},\n\n${senderName} (${isMentor ? 'Mentor' : 'Learner'}) sent a message about your session "${session.skill}":\n\nTopic: ${cleanCategory}\nMessage: "${cleanText}"\n\nOpen SkillBarter Dashboard to reply.\n`,
