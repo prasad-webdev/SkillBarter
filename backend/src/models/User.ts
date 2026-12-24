@@ -3,6 +3,7 @@ import mongoose, { Document, Schema } from 'mongoose'
 export interface ISkillOffered {
   skillName: string
   proficiency: string
+  creditsPerSession?: number
 }
 
 export interface ISkillWanted {
@@ -43,6 +44,7 @@ const UserSchema = new Schema<IUser>(
       {
         skillName: { type: String, required: true },
         proficiency: { type: String, default: 'Intermediate' },
+        creditsPerSession: { type: Number, default: 10, min: 5, max: 50 },
       },
     ],
     skillsWanted: [
