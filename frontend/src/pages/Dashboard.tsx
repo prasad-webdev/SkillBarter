@@ -337,7 +337,7 @@ export default function Dashboard() {
                     {/* Active Meet Link Display */}
                     {s.meetingLink && s.status !== 'CANCELLED' && (
                       <div className="bg-white border border-indigo-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                        <div className="text-xs text-gray-600 truncate">
+                        <div className="text-xs text-gray-600 truncate min-w-0 flex-1">
                           <span className="font-semibold text-[#1e2670]">Online Meet Link: </span>
                           <a href={s.meetingLink} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
                             {s.meetingLink}

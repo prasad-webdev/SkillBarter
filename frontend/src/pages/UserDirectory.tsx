@@ -121,12 +121,12 @@ export default function UserDirectory() {
 
                   {/* User Header */}
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#00b4ff] via-[#1e2670] to-[#8b2cf5] flex items-center justify-center text-white font-bold text-lg shadow-sm">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-12 h-12 shrink-0 rounded-full bg-gradient-to-br from-[#00b4ff] via-[#1e2670] to-[#8b2cf5] flex items-center justify-center text-white font-bold text-lg shadow-sm">
                         {user.name[0]?.toUpperCase()}
                       </div>
-                      <div>
-                        <h3 className="font-bold text-gray-900">{user.name}</h3>
+                      <div className="min-w-0">
+                        <h3 className="font-bold text-gray-900 truncate">{user.name}</h3>
                         <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
                           user.role === 'MENTOR' ? 'bg-blue-100 text-[#1e2670]' :
                           user.role === 'LEARNER' ? 'bg-emerald-100 text-emerald-700' :

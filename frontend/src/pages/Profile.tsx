@@ -181,13 +181,13 @@ export default function Profile() {
           <div className="space-y-6">
             {/* Profile Header Card */}
             <div className="card flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#00b4ff] via-[#1e2670] to-[#8b2cf5] flex items-center justify-center text-white font-bold text-2xl shadow-md">
+              <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
+                <div className="w-16 h-16 shrink-0 rounded-full bg-gradient-to-br from-[#00b4ff] via-[#1e2670] to-[#8b2cf5] flex items-center justify-center text-white font-bold text-2xl shadow-md">
                   {profile.name[0]?.toUpperCase()}
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h1 className="text-2xl font-bold text-[#1e2670]">{profile.name}</h1>
+                    <h1 className="text-xl sm:text-2xl font-bold text-[#1e2670] break-words">{profile.name}</h1>
                     <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
                       profile.role === 'MENTOR' ? 'bg-blue-100 text-[#1e2670]' :
                       profile.role === 'LEARNER' ? 'bg-emerald-100 text-emerald-700' :
@@ -205,13 +205,13 @@ export default function Profile() {
                       ⭐ {profile.reviewCount ? `${profile.averageRating}/5 (${profile.reviewCount})` : 'New Member'}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-500 mt-0.5">{profile.email}</p>
-                  {profile.bio && <p className="text-sm text-gray-700 mt-2">{profile.bio}</p>}
+                  <p className="text-sm text-gray-500 mt-0.5 break-all">{profile.email}</p>
+                  {profile.bio && <p className="text-sm text-gray-700 mt-2 break-words">{profile.bio}</p>}
                 </div>
               </div>
 
               {isOwnProfile ? (
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 shrink-0 flex-wrap">
                   {walletBalance !== null && (
                     <div className="bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-2 text-center">
                       <p className="text-xs text-[#1e2670] font-semibold">Wallet</p>
@@ -223,7 +223,7 @@ export default function Profile() {
                   </Link>
                 </div>
               ) : (
-                <div className="flex gap-2">
+                <div className="flex gap-2 shrink-0 flex-wrap">
                   <Link to={`/book-session/${profile.id}`} className="btn-primary text-sm">
                     📅 Book Session
                   </Link>
